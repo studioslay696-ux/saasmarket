@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaaSMarket PRO — Systeme de vente avec sequestre</title>
+
+  <!-- Typographie : Fraunces (display premium) + DM Sans (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;1,9..144,300;1,9..144,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ═══════════════════════════════════════════
+       VARIABLES — Palette vert fonce / cuivre
+    ═══════════════════════════════════════════ */
+    :root {
+      /* Couleurs principales */
+      --bg:          #0C0F0E;
+      --surface:     #131917;
+      --surface-2:   #1A221F;
+      --surface-3:   #212E2A;
+      --border:      rgba(196,126,90,.14);
+      --border-h:    rgba(196,126,90,.32);
+
+      /* Cuivre / or */
+      --copper:      #C47E5A;
+      --copper-l:    #D4956F;
+      --copper-d:    #9E6044;
+      --copper-glow: rgba(196,126,90,.18);
+
+      /* Vert */
+      --green-d:     #0F2A24;
+      --green-m:     #1F4A40;
+      --green-l:     #2A5C4E;
+
+      /* Texte */
+      --text:        #E8E2DC;
+      --text-m:      #8A9E98;
+      --text-d:      #5A706A;
+
+      /* Status */
+      --s-pending:   #8A6A20;
+      --s-escrow:    #4A6A8A;
+      --s-transfer:  #5A4A8A;
+      --s-review:    #6A4A2A;
+      --s-done:      #3A7A5A;
+      --s-dispute:   #8A3A3A;
+      --s-active:    #3A6A4A;
+      --s-sold:      #5A5A5A;
+
+      /* Typo */
+      --font-d: 'Fraunces', Georgia, serif;
+      --font-b: 'DM Sans', system-ui, sans-serif;
+
+      /* Geometrie */
+      --r:    8px;
+      --r-lg: 16px;
+      --r-xl: 24px;
+
+      /* Ombres */
+      --shadow:    0 4px 24px rgba(0,0,0,.3), 0 1px 4px rgba(0,0,0,.2);
+      --shadow-lg: 0 12px 48px rgba(0,0,0,.4), 0 2px 8px rgba(0,0,0,.25);
+
+      /* Transition */
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --t:    0.28s var(--ease);
+    }
+
+    /* ═══════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: var(--font-b);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--green-m); border-radius: 3px; }
+
+    /* ═══════════════════════════════════════════
+       LAYOUT
+    ═══════════════════════════════════════════ */
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+    /* ═══════════════════════════════════════════
+       HEADER
+    ═══════════════════════════════════════════ */
+    #header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 900;
+      height: 62px;
+      background: rgba(12,15,14,.9);
+      backdrop-filter: blur(20px) saturate(1.3);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow var(--t);
+    }
+    #header.scrolled { box-shadow: 0 4px 32px rgba(0,0,0,.4); }
+
+    .header-inner {
+      display: flex; align-items: center; height: 62px; gap: 0;
+    }
+    .logo {
+      font-family: var(--font-d); font-size: 1.35rem; font-weight: 600;
+      color: var(--text); cursor: pointer; transition: color var(--t); flex-shrink: 0;
+    }
+    .logo:hover { color: var(--copper); }
+    .logo-sup {
+      font-family: var(--font-b); font-size: .58rem; font-weight: 700;
+      letter-spacing: .06em; color: var(--copper);
+      vertical-align: super; margin-left: 2px;
+    }
+
+    /* Navigation principale */
+    .main-nav { display: flex; align-items: center; gap: 2px; margin-left: 28px; }
+    .nav-btn {
+      padding: 6px 13px; background: none; border: none; border-radius: var(--r);
+      font-family: var(--font-b); font-size: .76rem; font-weight: 500;
+      letter-spacing: .045em; text-transform: uppercase;
+      color: var(--text-m); cursor: pointer; transition: color var(--t), background var(--t);
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(255,255,255,.05); }
+    .nav-btn.active { color: var(--copper); }
+
+    /* Zone auth header */
+    .header-auth { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+
+    /* Pill utilisateur */
+    .user-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 13px 4px 5px;
+      background: rgba(196,126,90,.1); border: 1px solid rgba(196,126,90,.22);
+      border-radius: 100px; cursor: pointer; position: relative;
+      transition: var(--t);
+    }
+    .user-pill:hover, .user-pill.open {
+      background: rgba(196,126,90,.17); border-color: rgba(196,126,90,.4);
+    }
+    .avatar {
+      width: 26px; height: 26px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--copper-d), var(--copper));
+      display: flex; align-items: center; justify-content: center;
+      font-size: .68rem; font-weight: 700; color: white; text-transform: uppercase;
+    }
+    .avatar-lg {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--copper-d), var(--copper));
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-d); font-size: 1.3rem; font-weight: 600;
+      color: white; text-transform: uppercase; margin: 0 auto 12px;
+    }
+    .pill-email {
+      font-size: .76rem; font-weight: 500; color: var(--text);
+      max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .pill-caret { transition: transform var(--t); }
+    .user-pill.open .pill-caret { transform: rotate(180deg); }
+
+    /* Dropdown */
+    .dropdown {
+      position: absolute; top: calc(100% + 9px); right: 0;
+      min-width: 220px;
+      background: rgba(19,25,23,.97);
+      border: 1px solid var(--border-h); border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: blur(20px);
+      z-index: 1000;
+      opacity: 0; transform: translateY(-7px) scale(.97);
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s var(--ease);
+    }
+    .dropdown.open {
+      opacity: 1; transform: translateY(0) scale(1);
+      pointer-events: all;
+    }
+    .dd-head { padding: 13px 15px; border-bottom: 1px solid var(--border); }
+    .dd-head-role { font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--text-d); margin-bottom: 2px; }
+    .dd-head-email { font-size: .8rem; font-weight: 500; color: var(--text); word-break: break-all; }
+    .dd-item {
+      display: flex; align-items: center; gap: 9px;
+      width: 100%; padding: 11px 15px;
+      font-family: var(--font-b); font-size: .82rem;
+      color: var(--text-m); background: none; border: none;
+      cursor: pointer; text-align: left; transition: background var(--t), color var(--t);
+    }
+    .dd-item:hover { background: rgba(196,126,90,.08); color: var(--text); }
+    .dd-item.danger:hover { background: rgba(180,60,60,.08); color: #d07070; }
+    .dd-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* Hamburger mobile */
+    .hamburger {
+      display: none; flex-direction: column; gap: 4px;
+      background: none; border: none; cursor: pointer; padding: 4px; margin-left: 10px;
+    }
+    .hamburger span { display: block; width: 21px; height: 2px; background: var(--text); border-radius: 2px; transition: var(--t); }
+    .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+    .mobile-nav {
+      display: none; flex-direction: column; gap: 2px;
+      background: rgba(12,15,14,.98); border-top: 1px solid var(--border);
+      padding: 10px 20px 14px;
+    }
+    .mobile-nav.open { display: flex; }
+
+    /* ═══════════════════════════════════════════
+       SPA PAGES
+    ═══════════════════════════════════════════ */
+    .page { display: none; padding-top: 62px; min-height: 100vh; }
+    .page.active { display: block; }
+
+    /* ═══════════════════════════════════════════
+       BOUTONS
+    ═══════════════════════════════════════════ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 10px 22px; border: none; border-radius: var(--r);
+      font-family: var(--font-b); font-size: .8rem; font-weight: 600;
+      letter-spacing: .065em; text-transform: uppercase;
+      cursor: pointer; transition: var(--t); text-decoration: none; white-space: nowrap;
+    }
+    .btn-copper {
+      background: linear-gradient(135deg, var(--copper) 0%, var(--copper-d) 100%);
+      color: #fff; box-shadow: 0 2px 12px rgba(196,126,90,.28);
+    }
+    .btn-copper:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--copper-l) 0%, var(--copper) 100%);
+      box-shadow: 0 4px 22px rgba(196,126,90,.45); transform: translateY(-1px);
+    }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--border-h); color: var(--text);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--copper); color: var(--copper); background: var(--copper-glow); }
+    .btn-ghost { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); color: var(--text-m); }
+    .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.08); color: var(--text); }
+    .btn-success {
+      background: linear-gradient(135deg, #3A7A5A, #2A5A42);
+      color: #fff; box-shadow: 0 2px 12px rgba(58,122,90,.3);
+    }
+    .btn-success:hover:not(:disabled) { box-shadow: 0 4px 22px rgba(58,122,90,.45); transform: translateY(-1px); }
+    .btn-danger { background: rgba(180,60,60,.12); border: 1px solid rgba(180,60,60,.3); color: #d07070; }
+    .btn-danger:hover:not(:disabled) { background: rgba(180,60,60,.2); }
+    .btn:disabled { opacity: .38; cursor: not-allowed; transform: none !important; }
+    .btn-sm { padding: 7px 15px; font-size: .72rem; }
+    .btn-lg { padding: 13px 30px; font-size: .88rem; }
+    .btn-full { width: 100%; }
+
+    /* Spinner */
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.22); border-top-color: #fff;
+      animation: spin .6s linear infinite; display: none;
+    }
+    .spinner.on { display: block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ═══════════════════════════════════════════
+       FORMULAIRES
+    ═══════════════════════════════════════════ */
+    .f-group { margin-bottom: 17px; }
+    .f-label {
+      display: block; font-size: .68rem; font-weight: 600;
+      letter-spacing: .07em; text-transform: uppercase;
+      color: var(--text-d); margin-bottom: 7px;
+    }
+    .f-input {
+      width: 100%; padding: 11px 13px;
+      background: rgba(12,15,14,.7); border: 1px solid var(--border);
+      border-radius: var(--r); color: var(--text);
+      font-family: var(--font-b); font-size: .88rem;
+      transition: border-color var(--t), box-shadow var(--t); outline: none;
+    }
+    .f-input::placeholder { color: rgba(90,112,106,.5); }
+    .f-input:focus { border-color: var(--copper); box-shadow: 0 0 0 3px rgba(196,126,90,.1); }
+    textarea.f-input { resize: vertical; min-height: 80px; line-height: 1.55; }
+    .f-msg {
+      padding: 10px 13px; border-radius: var(--r); font-size: .78rem;
+      margin-top: 10px; display: none; line-height: 1.5;
+    }
+    .f-msg.err { display:block; background:rgba(180,60,60,.1); border:1px solid rgba(180,60,60,.3); color:#d07878; }
+    .f-msg.ok  { display:block; background:rgba(58,122,90,.08); border:1px solid rgba(58,122,90,.25); color:#6dc9a0; }
+
+    /* ═══════════════════════════════════════════
+       CARTES SAAS (marketplace)
+    ═══════════════════════════════════════════ */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+    }
+    .saas-card {
+      background: linear-gradient(160deg, var(--surface-2) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: var(--r-xl);
+      overflow: hidden; transition: transform var(--t), box-shadow var(--t), border-color var(--t);
+      position: relative;
+    }
+    .saas-card::before {
+      content: ''; position: absolute; inset: 0; border-radius: var(--r-xl);
+      background: linear-gradient(135deg, rgba(196,126,90,.06) 0%, transparent 60%);
+      opacity: 0; transition: opacity var(--t); pointer-events: none;
+    }
+    .saas-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--border-h); }
+    .saas-card:hover::before { opacity: 1; }
+
+    .card-head {
+      height: 120px; display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+    }
+    /* Shimmer hover */
+    .card-head::after {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(105deg, transparent 38%, rgba(196,126,90,.07) 50%, transparent 62%);
+      transform: translateX(-100%); transition: transform .65s ease;
+    }
+    .saas-card:hover .card-head::after { transform: translateX(100%); }
+
+    .card-initial {
+      width: 58px; height: 58px; border-radius: 13px;
+      background: rgba(196,126,90,.12); border: 1px solid rgba(196,126,90,.22);
+      display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-d); font-size: 1.6rem; font-weight: 600; color: var(--copper);
+      transition: transform var(--t);
+    }
+    .saas-card:hover .card-initial { transform: scale(1.05); }
+
+    .card-status-badge {
+      position: absolute; top: 10px; right: 10px;
+      padding: 3px 9px; border-radius: 100px;
+      font-size: .62rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .status-active  { background: rgba(58,106,74,.2);  color: #5dc99a; border: 1px solid rgba(58,106,74,.4); }
+    .status-sold    { background: rgba(90,90,90,.2);   color: #9a9a9a; border: 1px solid rgba(90,90,90,.35); }
+
+    .card-body { padding: 18px 20px 20px; }
+    .card-title { font-family: var(--font-d); font-size: 1.2rem; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.25; }
+    .card-desc { font-size: .82rem; font-weight: 300; color: var(--text-m); line-height: 1.55; margin-bottom: 15px; }
+    .card-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 13px; border-top: 1px solid var(--border); }
+    .card-price { font-family: var(--font-d); font-size: 1.4rem; font-weight: 600; color: var(--copper); }
+    .card-price small { font-family: var(--font-b); font-size: .68rem; color: var(--text-d); font-weight: 400; }
+    .card-seller { font-size: .7rem; color: var(--text-d); margin-top: 2px; }
+
+    /* ═══════════════════════════════════════════
+       TRANSACTIONS — Badges de statut
+    ═══════════════════════════════════════════ */
+    .tx-status {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 10px; border-radius: 100px;
+      font-size: .64rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    }
+    .tx-status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+    .st-pending_payment  { background: rgba(138,106,32,.15);  color: #c9a040; border: 1px solid rgba(138,106,32,.3); }
+    .st-in_escrow        { background: rgba(74,106,138,.15);  color: #6aaad0; border: 1px solid rgba(74,106,138,.3); }
+    .st-assets_transferred { background: rgba(90,74,138,.15); color: #a090d0; border: 1px solid rgba(90,74,138,.3); }
+    .st-buyer_review     { background: rgba(106,74,42,.15);   color: #c09060; border: 1px solid rgba(106,74,42,.3); }
+    .st-completed        { background: rgba(58,122,90,.12);   color: #5dc99a; border: 1px solid rgba(58,122,90,.3); }
+    .st-disputed         { background: rgba(138,58,58,.15);   color: #d07070; border: 1px solid rgba(138,58,58,.3); }
+
+    /* Labels lisibles des statuts */
+    .label-pending_payment     { /* "En attente de paiement" */ }
+    .label-in_escrow           { /* "Sequestre" */ }
+    .label-assets_transferred  { /* "Actifs transferes" */ }
+    .label-buyer_review        { /* "En validation" */ }
+    .label-completed           { /* "Finalisee" */ }
+    .label-disputed            { /* "Litige" */ }
+
+    /* ═══════════════════════════════════════════
+       CARTES TRANSACTION (mes achats / ventes)
+    ═══════════════════════════════════════════ */
+    .tx-card {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-lg); padding: 20px 22px; margin-bottom: 14px;
+      transition: border-color var(--t);
+    }
+    .tx-card:hover { border-color: var(--border-h); }
+    .tx-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .tx-card-name { font-family: var(--font-d); font-size: 1.1rem; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+    .tx-card-meta { font-size: .74rem; color: var(--text-d); }
+    .tx-card-amount { font-family: var(--font-d); font-size: 1.25rem; font-weight: 600; color: var(--copper); white-space: nowrap; }
+    .tx-card-body { border-top: 1px solid var(--border); padding-top: 13px; margin-top: 5px; }
+    .tx-card-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 13px; }
+
+    /* ═══════════════════════════════════════════
+       PIPELINE DE STATUT (visuel etapes)
+    ═══════════════════════════════════════════ */
+    .pipeline {
+      display: flex; align-items: center; gap: 0;
+      margin: 14px 0; overflow-x: auto; padding-bottom: 4px;
+    }
+    .pipe-step {
+      display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+      font-size: .64rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--text-d); padding: 5px 10px;
+      border-radius: 4px; position: relative;
+    }
+    .pipe-step.done  { color: #5dc99a; }
+    .pipe-step.current { color: var(--copper); }
+    .pipe-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .pipe-arrow { color: var(--text-d); font-size: .7rem; margin: 0 2px; flex-shrink: 0; }
+
+    /* ═══════════════════════════════════════════
+       SECTIONS DE PAGE
+    ═══════════════════════════════════════════ */
+    .section { padding: 60px 0; }
+    .sec-head { margin-bottom: 40px; }
+    .sec-tag {
+      font-size: .65rem; font-weight: 700; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--copper); margin-bottom: 9px;
+    }
+    .sec-title {
+      font-family: var(--font-d); font-size: clamp(1.7rem, 3.5vw, 2.8rem);
+      font-weight: 300; line-height: 1.15; color: var(--text); margin-bottom: 12px;
+    }
+    .sec-title em { font-style: italic; color: var(--copper); }
+    .sec-sub { font-size: .9rem; font-weight: 300; color: var(--text-m); max-width: 500px; line-height: 1.7; }
+
+    /* ═══════════════════════════════════════════
+       PAGE ACCUEIL — Hero
+    ═══════════════════════════════════════════ */
+    .hero {
+      position: relative; min-height: calc(100vh - 62px);
+      display: flex; align-items: center;
+      background: linear-gradient(148deg, #07120F 0%, var(--green-d) 50%, #1A2520 100%);
+      overflow: hidden;
+    }
+    /* Grille de fond subtile */
+    .hero-grid {
+      position: absolute; inset: 0; pointer-events: none; opacity: .035;
+      background-image:
+        linear-gradient(var(--copper) 1px, transparent 1px),
+        linear-gradient(90deg, var(--copper) 1px, transparent 1px);
+      background-size: 56px 56px;
+    }
+    /* Halo cuivre */
+    .hero-halo {
+      position: absolute; right: -80px; top: 50%; transform: translateY(-55%);
+      width: 650px; height: 650px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(196,126,90,.09) 0%, transparent 68%);
+      pointer-events: none;
+    }
+    /* Ligne inferieure */
+    .hero::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--copper), transparent);
+      opacity: .25;
+    }
+    .hero-content { position: relative; z-index: 2; max-width: 640px; }
+    .hero-chip {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 4px 13px; border: 1px solid rgba(196,126,90,.28); border-radius: 100px;
+      font-size: .68rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      color: var(--copper-l); margin-bottom: 26px;
+      animation: fadeUp .8s ease both;
+    }
+    .chip-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--copper); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.35;transform:scale(.6)} }
+
+    .hero h1 {
+      font-family: var(--font-d); font-size: clamp(2.4rem, 5vw, 4.5rem);
+      font-weight: 300; line-height: 1.08; color: var(--text); margin-bottom: 20px;
+      animation: fadeUp .9s .08s ease both;
+    }
+    .hero h1 em { font-style: italic; color: var(--copper); }
+    .hero-sub {
+      font-size: 1rem; font-weight: 300; color: rgba(232,226,220,.6);
+      max-width: 520px; line-height: 1.75; margin-bottom: 32px;
+      animation: fadeUp .9s .16s ease both;
+    }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; animation: fadeUp .9s .24s ease both; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    /* Bande explicative sequestre */
+    .escrow-band {
+      background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 0;
+    }
+    .escrow-steps {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+    }
+    .escrow-step {
+      padding: 28px 20px; border-right: 1px solid var(--border);
+      text-align: center; transition: background var(--t);
+    }
+    .escrow-step:last-child { border-right: none; }
+    .escrow-step:hover { background: rgba(196,126,90,.03); }
+    .step-num {
+      font-family: var(--font-d); font-size: 1.8rem; font-weight: 300;
+      color: var(--copper); opacity: .4; margin-bottom: 6px;
+    }
+    .step-label {
+      font-size: .68rem; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--text-m); margin-bottom: 4px;
+    }
+    .step-desc { font-size: .75rem; color: var(--text-d); font-weight: 300; line-height: 1.5; }
+
+    /* ═══════════════════════════════════════════
+       PAGE AUTH
+    ═══════════════════════════════════════════ */
+    .auth-wrap {
+      min-height: calc(100vh - 62px);
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(148deg, #08120F 0%, var(--bg) 60%);
+      padding: 40px 20px;
+    }
+    .auth-card {
+      width: 100%; max-width: 400px;
+      background: linear-gradient(160deg, var(--surface-3) 0%, var(--surface) 100%);
+      border: 1px solid var(--border-h); border-radius: var(--r-xl);
+      padding: 34px; box-shadow: var(--shadow-lg);
+      animation: fadeUp .5s ease both;
+    }
+    .auth-card-logo { font-family: var(--font-d); font-size: 1.3rem; font-weight: 600; color: var(--text); text-align: center; margin-bottom: 5px; }
+    .auth-card-sub  { font-size: .78rem; color: var(--text-m); text-align: center; margin-bottom: 26px; }
+    .auth-tabs-row  { display: flex; gap: 3px; background: rgba(12,15,14,.5); border: 1px solid var(--border); border-radius: var(--r); padding: 3px; margin-bottom: 22px; }
+    .a-tab {
+      flex: 1; padding: 7px; text-align: center; border-radius: calc(var(--r) - 2px);
+      font-size: .71rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+      color: var(--text-d); cursor: pointer; transition: var(--t);
+      background: transparent; border: none; font-family: var(--font-b);
+    }
+    .a-tab.active { background: rgba(196,126,90,.15); color: var(--copper); }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .f-sub-link { text-align: center; margin-top: 16px; font-size: .76rem; color: var(--text-m); }
+    .f-sub-link button {
+      background: none; border: none; color: var(--copper-l); cursor: pointer;
+      font-family: var(--font-b); font-size: .76rem;
+      text-decoration: underline; text-underline-offset: 2px; padding: 0;
+    }
+
+    /* ═══════════════════════════════════════════
+       FORMULAIRE PUBLICATION SAAS
+    ═══════════════════════════════════════════ */
+    .publish-card {
+      max-width: 680px; margin: 0 auto;
+      background: linear-gradient(160deg, var(--surface-3) 0%, var(--surface) 100%);
+      border: 1px solid var(--border); border-radius: var(--r-xl); padding: 36px;
+    }
+    .publish-card-title {
+      font-family: var(--font-d); font-size: 1.3rem; font-weight: 600;
+      color: var(--text); margin-bottom: 22px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Info sequestre (panneau lateral dans marketplace) */
+    .escrow-info-box {
+      background: rgba(74,106,138,.08); border: 1px solid rgba(74,106,138,.25);
+      border-radius: var(--r-lg); padding: 16px 18px; margin-top: 20px;
+    }
+    .escrow-info-box h4 { font-size: .75rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #6aaad0; margin-bottom: 8px; }
+    .escrow-info-box p  { font-size: .78rem; color: var(--text-m); font-weight: 300; line-height: 1.6; }
+
+    /* ═══════════════════════════════════════════
+       PAGE COMPTE — Layout
+    ═══════════════════════════════════════════ */
+    .account-layout { display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: start; }
+    .acc-sidebar {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: var(--r-xl); padding: 22px; position: sticky; top: 78px;
+    }
+    .acc-badge {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 5px 10px; background: rgba(58,122,90,.07); border: 1px solid rgba(58,122,90,.2);
+      border-radius: 100px; font-size: .64rem; font-weight: 700; letter-spacing: .08em;
+      text-transform: uppercase; color: #5dc99a; margin-bottom: 18px;
+    }
+    .acc-badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: #5dc99a; animation: pulse 2s infinite; }
+    .acc-nav { display: flex; flex-direction: column; gap: 2px; }
+    .acc-nav-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 9px 11px; border-radius: var(--r); font-size: .8rem;
+      color: var(--text-m); cursor: pointer; transition: var(--t);
+      background: none; border: none; font-family: var(--font-b); text-align: left;
+    }
+    .acc-nav-btn:hover, .acc-nav-btn.active { background: rgba(196,126,90,.07); color: var(--copper); }
+    .acc-nav-btn.danger:hover { background: rgba(180,60,60,.07); color: #d07070; }
+    .acc-nav-sep { height: 1px; background: var(--border); margin: 6px 0; }
+
+    .acc-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 30px; }
+    .acc-sec { display: none; }
+    .acc-sec.active { display: block; }
+    .acc-sec-title { font-family: var(--font-d); font-size: 1.4rem; font-weight: 300; color: var(--text); margin-bottom: 5px; }
+    .acc-sec-sub   { font-size: .82rem; color: var(--text-m); font-weight: 300; margin-bottom: 24px; }
+
+    /* Info row */
+    .info-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); gap: 12px; }
+    .info-row:last-child { border-bottom: none; }
+    .ir-label { font-size: .67rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-d); flex-shrink: 0; }
+    .ir-val   { font-size: .86rem; color: var(--text); text-align: right; word-break: break-all; }
+
+    /* ═══════════════════════════════════════════
+       TOAST
+    ═══════════════════════════════════════════ */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      background: linear-gradient(135deg, var(--surface-3), var(--surface));
+      border: 1px solid var(--border-h); border-radius: var(--r-lg);
+      padding: 13px 17px; box-shadow: var(--shadow-lg); max-width: 320px;
+      transform: translateY(64px); opacity: 0;
+      transition: transform .35s var(--ease), opacity .35s ease;
+      pointer-events: none;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    .toast-title { font-size: .78rem; font-weight: 700; color: var(--copper); margin-bottom: 3px; }
+    .toast-body  { font-size: .76rem; color: var(--text-m); line-height: 1.45; }
+
+    /* ═══════════════════════════════════════════
+       MODAL
+    ═══════════════════════════════════════════ */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 800;
+      background: rgba(0,0,0,.72); backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: var(--surface-3); border: 1px solid var(--border-h);
+      border-radius: var(--r-xl); padding: 32px; max-width: 480px; width: 100%;
+      box-shadow: var(--shadow-lg);
+      transform: scale(.96) translateY(12px);
+      transition: transform .28s var(--ease);
+    }
+    .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+    .modal-title { font-family: var(--font-d); font-size: 1.4rem; font-weight: 600; color: var(--text); margin-bottom: 10px; }
+    .modal-body  { font-size: .86rem; color: var(--text-m); font-weight: 300; line-height: 1.65; margin-bottom: 22px; }
+    .modal-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ═══════════════════════════════════════════
+       EMPTY STATE
+    ═══════════════════════════════════════════ */
+    .empty {
+      text-align: center; padding: 60px 20px; color: var(--text-m);
+    }
+    .empty-icon {
+      width: 52px; height: 52px; margin: 0 auto 16px;
+      background: rgba(196,126,90,.07); border: 1px solid var(--border);
+      border-radius: var(--r-lg); display: flex; align-items: center; justify-content: center;
+    }
+    .empty h3 { font-family: var(--font-d); font-size: 1.2rem; font-weight: 300; color: var(--text); margin-bottom: 7px; }
+    .empty p  { font-size: .84rem; }
+
+    /* ═══════════════════════════════════════════
+       SKELETON LOADING
+    ═══════════════════════════════════════════ */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+      background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: var(--r);
+    }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ═══════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════ */
+    @media(max-width: 1024px) {
+      .escrow-steps { grid-template-columns: repeat(3,1fr); }
+      .account-layout { grid-template-columns: 1fr; }
+      .acc-sidebar { position: static; }
+    }
+    @media(max-width: 768px) {
+      .wrap { padding: 0 18px; }
+      .main-nav { display: none; }
+      .hamburger { display: flex; }
+      .header-auth { display: none; }
+      .cards-grid { grid-template-columns: 1fr; }
+      .escrow-steps { grid-template-columns: 1fr 1fr; }
+      .section { padding: 40px 0; }
+      .publish-card { padding: 22px; }
+      .modal { padding: 22px; }
+    }
+    @media(max-width: 480px) {
+      .escrow-steps { grid-template-columns: 1fr; }
+    }
+
+    /* Divider horizontal */
+    .hr { height: 1px; background: linear-gradient(90deg, transparent, var(--border-h), transparent); }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     HEADER
+══════════════════════════════════════ -->
+<header id="header">
+  <div class="wrap">
+    <div class="header-inner">
+      <div class="logo" onclick="goPage('home')">SaaSMarket<span class="logo-sup">ESCROW</span></div>
+
+      <nav class="main-nav">
+        <button class="nav-btn" onclick="goPage('home')"      data-p="home">Accueil</button>
+        <button class="nav-btn" onclick="goPage('market')"    data-p="market">Marketplace</button>
+        <button class="nav-btn" onclick="goPage('publish')"   data-p="publish">Publier un SaaS</button>
+        <button class="nav-btn" onclick="goPage('dashboard')" data-p="dashboard">Mon espace</button>
+      </nav>
+
+      <!-- Auth desktop -->
+      <div class="header-auth" id="hdr-auth">
+        <!-- Non connecte -->
+        <div id="hdr-out" style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-ghost btn-sm" onclick="goPage('auth');setAuthTab('login')">Connexion</button>
+          <button class="btn btn-copper btn-sm" onclick="goPage('auth');setAuthTab('register')">S'inscrire</button>
+        </div>
+        <!-- Connecte -->
+        <div id="hdr-in" style="display:none;position:relative;">
+          <div class="user-pill" id="user-pill" onclick="toggleDD()">
+            <div class="avatar" id="hdr-av">?</div>
+            <span class="pill-email" id="hdr-email">...</span>
+            <svg class="pill-caret" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+          <div class="dropdown" id="hdr-dd">
+            <div class="dd-head">
+              <div class="dd-head-role">Compte actif</div>
+              <div class="dd-head-email" id="dd-email">...</div>
+            </div>
+            <button class="dd-item" onclick="goPage('dashboard');accSec('as-info');closeDD()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              Mon espace
+            </button>
+            <button class="dd-item" onclick="goPage('dashboard');accSec('as-buys');closeDD()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              Mes achats
+            </button>
+            <button class="dd-item" onclick="goPage('dashboard');accSec('as-sales');closeDD()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Mes ventes
+            </button>
+            <div class="dd-sep"></div>
+            <button class="dd-item danger" onclick="doSignOut()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Deconnexion
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button class="hamburger" id="hbg" onclick="toggleMobile()">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mob-nav">
+    <button class="nav-btn" onclick="goPage('home');closeMobile()">Accueil</button>
+    <button class="nav-btn" onclick="goPage('market');closeMobile()">Marketplace</button>
+    <button class="nav-btn" onclick="goPage('publish');closeMobile()">Publier un SaaS</button>
+    <button class="nav-btn" onclick="goPage('dashboard');closeMobile()">Mon espace</button>
+    <div style="height:1px;background:var(--border);margin:6px 0;"></div>
+    <div id="mob-out">
+      <button class="nav-btn" onclick="goPage('auth');setAuthTab('login');closeMobile()">Connexion</button>
+      <button class="nav-btn" onclick="goPage('auth');setAuthTab('register');closeMobile()">S'inscrire</button>
+    </div>
+    <div id="mob-in" style="display:none;">
+      <button class="nav-btn" onclick="goPage('dashboard');closeMobile()">Mon espace</button>
+      <button class="nav-btn" style="color:#d07070;" onclick="doSignOut();closeMobile()">Deconnexion</button>
+    </div>
+  </div>
+</header>
+
+
+<!-- ══════════════════════════════════════
+     PAGE : ACCUEIL
+══════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-halo"></div>
+    <div class="wrap">
+      <div class="hero-content">
+        <div class="hero-chip"><div class="chip-dot"></div>Systeme de sequestre integre</div>
+        <h1>Achetez et vendez<br>des SaaS <em>en securite</em></h1>
+        <p class="hero-sub">SaaSMarket ESCROW protege chaque transaction. L'argent reste bloque en sequestre jusqu'a validation complete par l'acheteur — inspire de Flippa et Vinted.</p>
+        <div class="hero-actions">
+          <button class="btn btn-copper btn-lg" onclick="goPage('market')">Explorer les SaaS</button>
+          <button class="btn btn-outline btn-lg" onclick="goPage('publish')">Vendre mon SaaS</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bande etapes sequestre -->
+  <div class="escrow-band">
+    <div class="wrap">
+      <div class="escrow-steps">
+        <div class="escrow-step">
+          <div class="step-num">01</div>
+          <div class="step-label">Annonce</div>
+          <div class="step-desc">Le vendeur publie son SaaS avec prix et description</div>
+        </div>
+        <div class="escrow-step">
+          <div class="step-num">02</div>
+          <div class="step-label">Sequestre</div>
+          <div class="step-desc">L'acheteur paye. Les fonds sont bloques en sequestre</div>
+        </div>
+        <div class="escrow-step">
+          <div class="step-num">03</div>
+          <div class="step-label">Transfert</div>
+          <div class="step-desc">Le vendeur livre le code source, acces et documentation</div>
+        </div>
+        <div class="escrow-step">
+          <div class="step-num">04</div>
+          <div class="step-label">Validation</div>
+          <div class="step-desc">L'acheteur verifie et valide la reception des actifs</div>
+        </div>
+        <div class="escrow-step">
+          <div class="step-num">05</div>
+          <div class="step-label">Liberation</div>
+          <div class="step-desc">Les fonds sont liberes au vendeur. Transaction finalisee</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SaaS recents -->
+  <section class="section" style="background:var(--bg);">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Derniers arrives</div>
+        <h2 class="sec-title">SaaS <em>en vente</em></h2>
+        <p class="sec-sub">Les dernieres annonces publiees sur la marketplace, chargees en temps reel depuis Firestore.</p>
+      </div>
+      <div class="cards-grid" id="home-grid">
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+      </div>
+      <div style="text-align:center;margin-top:32px;">
+        <button class="btn btn-copper" onclick="goPage('market')">Voir toutes les annonces</button>
+      </div>
+    </div>
+  </section>
+
+</div><!-- /page-home -->
+
+
+<!-- ══════════════════════════════════════
+     PAGE : MARKETPLACE
+══════════════════════════════════════ -->
+<div id="page-market" class="page">
+  <section class="section" style="background:var(--bg);min-height:100vh;">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-tag">Catalogue</div>
+        <h2 class="sec-title">Toutes les <em>annonces</em></h2>
+        <p class="sec-sub">SaaS actifs disponibles a l'achat. Chaque transaction est protegee par sequestre.</p>
+      </div>
+      <div class="cards-grid" id="mkt-grid">
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+        <div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE : PUBLIER UN SAAS
+══════════════════════════════════════ -->
+<div id="page-publish" class="page">
+  <section class="section" style="background:var(--bg);min-height:100vh;">
+    <div class="wrap">
+      <div class="sec-head" style="max-width:680px;margin-left:auto;margin-right:auto;">
+        <div class="sec-tag">Vendeur</div>
+        <h2 class="sec-title">Proposer un <em>SaaS</em></h2>
+        <p class="sec-sub">Publiez votre SaaS en quelques secondes. L'annonce sera visible immediatement sur la marketplace et protegee par le systeme de sequestre.</p>
+      </div>
+      <div class="publish-card">
+        <div class="publish-card-title">Informations de l'annonce</div>
+
+        <div class="f-group">
+          <label class="f-label" for="pub-title">Titre du SaaS</label>
+          <input class="f-input" type="text" id="pub-title" placeholder="ex : TaskFlow Pro — Gestion de taches asynchrones" maxlength="80" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="pub-desc">Description</label>
+          <textarea class="f-input" id="pub-desc" rows="5" placeholder="Decrivez votre SaaS : fonctionnalites, technologie, metriques actuelles, raison de la vente..."></textarea>
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="pub-price">Prix de vente (EUR)</label>
+          <input class="f-input" type="number" id="pub-price" placeholder="ex : 4900" min="1" />
+        </div>
+
+        <!-- Note sur le sequestre -->
+        <div class="escrow-info-box">
+          <h4>Protection sequestre incluse</h4>
+          <p>Une fois votre SaaS achete, les fonds seront bloques en sequestre. Vous devrez livrer les actifs (code, acces, documentation) avant que le paiement vous soit libere. Cela protege l'acheteur et legitime votre annonce.</p>
+        </div>
+
+        <div style="margin-top:22px;">
+          <button class="btn btn-copper btn-lg" onclick="doPublishSaaS()" id="pub-btn">
+            <div class="spinner" id="pub-sp"></div>
+            Publier l'annonce
+          </button>
+        </div>
+        <div class="f-msg" id="pub-msg"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE : AUTH
+══════════════════════════════════════ -->
+<div id="page-auth" class="page">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-card-logo">SaaSMarket<span style="color:var(--copper);font-size:.65em;font-family:var(--font-b);font-weight:700;vertical-align:super;margin-left:2px;">ESCROW</span></div>
+      <p class="auth-card-sub" id="auth-sub">Acces a votre espace</p>
+
+      <div class="auth-tabs-row" id="auth-tab-row">
+        <button class="a-tab active" id="at-login"    onclick="setAuthTab('login')">Connexion</button>
+        <button class="a-tab"        id="at-register" onclick="setAuthTab('register')">S'inscrire</button>
+      </div>
+
+      <!-- Connexion -->
+      <div class="auth-form active" id="af-login">
+        <div class="f-group">
+          <label class="f-label" for="l-email">Email</label>
+          <input class="f-input" type="email" id="l-email" placeholder="votre@email.com" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="l-pw">Mot de passe</label>
+          <input class="f-input" type="password" id="l-pw" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-copper btn-full" id="l-btn" onclick="doLogin()">
+          <div class="spinner" id="l-sp"></div>Se connecter
+        </button>
+        <div class="f-msg" id="l-msg"></div>
+        <div class="f-sub-link"><button onclick="setAuthTab('reset')">Mot de passe oublie ?</button></div>
+      </div>
+
+      <!-- Inscription -->
+      <div class="auth-form" id="af-register">
+        <div class="f-group">
+          <label class="f-label" for="r-email">Email</label>
+          <input class="f-input" type="email" id="r-email" placeholder="votre@email.com" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="r-pw">Mot de passe</label>
+          <input class="f-input" type="password" id="r-pw" placeholder="6 caracteres minimum" />
+        </div>
+        <div class="f-group">
+          <label class="f-label" for="r-pw2">Confirmer</label>
+          <input class="f-input" type="password" id="r-pw2" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-copper btn-full" id="r-btn" onclick="doRegister()">
+          <div class="spinner" id="r-sp"></div>Creer mon compte
+        </button>
+        <div class="f-msg" id="r-msg"></div>
+        <div class="f-sub-link">Deja un compte ? <button onclick="setAuthTab('login')">Se connecter</button></div>
+      </div>
+
+      <!-- Reset -->
+      <div class="auth-form" id="af-reset">
+        <p style="font-size:.8rem;color:var(--text-m);margin-bottom:16px;line-height:1.6;font-weight:300;">Saisissez votre email pour recevoir un lien de reinitialisation.</p>
+        <div class="f-group">
+          <label class="f-label" for="rs-email">Email</label>
+          <input class="f-input" type="email" id="rs-email" placeholder="votre@email.com" />
+        </div>
+        <button class="btn btn-copper btn-full" id="rs-btn" onclick="doReset()">
+          <div class="spinner" id="rs-sp"></div>Envoyer le lien
+        </button>
+        <div class="f-msg" id="rs-msg"></div>
+        <div class="f-sub-link"><button onclick="setAuthTab('login')">Retour</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     PAGE : MON ESPACE (dashboard)
+══════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <section class="section" style="background:var(--bg);min-height:100vh;">
+    <div class="wrap">
+      <div class="account-layout">
+
+        <!-- Sidebar -->
+        <div class="acc-sidebar">
+          <div class="avatar-lg" id="acc-av">?</div>
+          <div style="text-align:center;font-family:var(--font-d);font-size:1rem;color:var(--text);margin-bottom:4px;">Mon espace</div>
+          <div style="text-align:center;font-size:.72rem;color:var(--text-m);word-break:break-all;margin-bottom:14px;" id="acc-email-d">...</div>
+          <div class="acc-badge">Connecte</div>
+          <nav class="acc-nav">
+            <button class="acc-nav-btn active" onclick="accSec('as-info',this)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              Informations
+            </button>
+            <button class="acc-nav-btn" onclick="accSec('as-buys',this)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+              Mes achats
+            </button>
+            <button class="acc-nav-btn" onclick="accSec('as-sales',this)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Mes ventes
+            </button>
+            <div class="acc-nav-sep"></div>
+            <button class="acc-nav-btn danger" onclick="doSignOut()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Deconnexion
+            </button>
+          </nav>
+        </div>
+
+        <!-- Panneau principal -->
+        <div class="acc-panel">
+
+          <!-- Section : Informations -->
+          <div class="acc-sec active" id="as-info">
+            <div class="acc-sec-title">Informations du compte</div>
+            <p class="acc-sec-sub">Donnees issues de Firebase Authentication.</p>
+            <div class="info-row"><span class="ir-label">Email</span><span class="ir-val" id="ai-email">...</span></div>
+            <div class="info-row"><span class="ir-label">UID Firebase</span><span class="ir-val" id="ai-uid" style="font-size:.7rem;color:var(--text-m);">...</span></div>
+            <div class="info-row"><span class="ir-label">Membre depuis</span><span class="ir-val" id="ai-since">...</span></div>
+          </div>
+
+          <!-- Section : Mes achats -->
+          <div class="acc-sec" id="as-buys">
+            <div class="acc-sec-title">Mes achats</div>
+            <p class="acc-sec-sub">Historique de vos transactions en tant qu'acheteur. Suivez l'etat du sequestre.</p>
+            <div id="buys-list"><div style="color:var(--text-m);font-size:.84rem;">Chargement...</div></div>
+          </div>
+
+          <!-- Section : Mes ventes -->
+          <div class="acc-sec" id="as-sales">
+            <div class="acc-sec-title">Mes ventes</div>
+            <p class="acc-sec-sub">Vos SaaS vendus ou en cours de vente. Livrez les actifs pour debloquer le sequestre.</p>
+            <div id="sales-list"><div style="color:var(--text-m);font-size:.84rem;">Chargement...</div></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     MODAL D'ACHAT
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-saas-name">Acheter ce SaaS</div>
+    <div class="modal-body" id="modal-body">
+      Vous allez initier l'achat de ce SaaS. Les fonds seront bloques en sequestre jusqu'a validation de la reception des actifs.
+      <br><br>
+      <strong style="color:var(--copper);" id="modal-price-display">Prix : —</strong>
+      <br><br>
+      <span style="font-size:.8rem;color:var(--text-d);">
+        Note : cette plateforme simule le sequestre. Aucun paiement reel n'est effectue. Remplacez la logique "in_escrow" par Stripe Connect pour un vrai flux de paiement.
+      </span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-copper" id="modal-confirm-btn" onclick="confirmBuy()">
+        <div class="spinner" id="modal-sp"></div>
+        Confirmer l'achat (sequestre)
+      </button>
+      <button class="btn btn-ghost" onclick="closeBuyModal()">Annuler</button>
+    </div>
+    <div class="f-msg" id="modal-msg"></div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TOAST
+══════════════════════════════════════ -->
+<div id="toast">
+  <div class="toast-title" id="toast-t"></div>
+  <div class="toast-body"  id="toast-b"></div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     FIREBASE + LOGIQUE METIER COMPLETE
+══════════════════════════════════════ -->
+<script type="module">
+
+/* ══════════════════════════════════════════════════════════════
+   FIREBASE — IMPORTS ET INITIALISATION
+   Le SDK modulaire Firebase est charge depuis gstatic.com.
+   Remplacer la version si besoin mais garder le format ESM.
+══════════════════════════════════════════════════════════════ */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js";
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  sendPasswordResetEmail,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  getDoc,
+  getDocs,
+  addDoc,
+  updateDoc
+} from "https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js";
+
+/* ── Configuration Firebase ── */
+const firebaseConfig = {
+  apiKey:            "AIzaSyBvaqeZfls5s9N1LYulr2W_pRbvsDmZ3UQ",
+  authDomain:        "saasmarket-8cbc0.firebaseapp.com",
+  projectId:         "saasmarket-8cbc0",
+  storageBucket:     "saasmarket-8cbc0.firebasestorage.app",
+  messagingSenderId: "409879985546",
+  appId:             "1:409879985546:web:b37cc98bcd87c5c926dc73",
+  measurementId:     "G-TKDVJHGH2N"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+
+/* ══════════════════════════════════════════════════════════════
+   ETAT GLOBAL
+══════════════════════════════════════════════════════════════ */
+let currentUser  = null;  // Utilisateur Firebase courant (ou null)
+let saasCache    = [];    // Cache local des SaaS charges
+let pendingBuyId = null;  // ID du SaaS selectionne pour achat (avant confirmation)
+let prevPage     = 'market';
+
+
+/* ══════════════════════════════════════════════════════════════
+   TRADUCTION DES CODES D'ERREUR FIREBASE
+   Completez ce dictionnaire avec les codes que vous rencontrez.
+══════════════════════════════════════════════════════════════ */
+function fbErr(code) {
+  const map = {
+    'auth/invalid-email':            'Adresse email invalide.',
+    'auth/user-not-found':           'Aucun compte associe a cet email.',
+    'auth/wrong-password':           'Mot de passe incorrect.',
+    'auth/email-already-in-use':     'Cet email est deja utilise.',
+    'auth/weak-password':            'Mot de passe trop court (6 caracteres min).',
+    'auth/too-many-requests':        'Trop de tentatives, reessayez dans quelques minutes.',
+    'auth/network-request-failed':   'Erreur reseau, verifiez votre connexion.',
+    'auth/invalid-credential':       'Identifiants incorrects.',
+    'auth/invalid-login-credentials':'Email ou mot de passe incorrect.',
+    'permission-denied':             'Acces refuse (regles Firestore).',
+  };
+  return map[code] || 'Erreur : ' + (code || 'inconnue');
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   UTILITAIRES UI
+══════════════════════════════════════════════════════════════ */
+
+/** Affiche un message d'erreur ou de succes dans un element .f-msg */
+function showMsg(id, txt, type) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = 'f-msg ' + (type || 'err');
+  el.textContent = txt;
+  el.style.display = 'block';
+}
+function hideMsg(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.display = 'none'; el.textContent = ''; }
+}
+
+/** Active/desactive un bouton avec son spinner */
+function setBusy(btnId, spId, busy) {
+  const b = document.getElementById(btnId);
+  const s = document.getElementById(spId);
+  if (b) b.disabled = busy;
+  if (s) s.classList.toggle('on', busy);
+}
+
+/** Affiche une notification toast en bas a droite */
+function toast(title, body, duration) {
+  document.getElementById('toast-t').textContent = title;
+  document.getElementById('toast-b').textContent = body;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration || 4000);
+}
+
+/** Formate un montant en euros */
+function euro(n) {
+  if (!n && n !== 0) return '—';
+  return Number(n).toLocaleString('fr-FR') + ' €';
+}
+
+/** Formate une date ISO en francais */
+function fmtDate(str) {
+  if (!str) return '—';
+  return new Date(str).toLocaleDateString('fr-FR', {
+    day: '2-digit', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit'
+  });
+}
+
+/** Retourne le libelle lisible d'un statut de transaction */
+function txLabel(status) {
+  const labels = {
+    pending_payment:    'En attente de paiement',
+    in_escrow:          'Fonds en sequestre',
+    assets_transferred: 'Actifs transferes',
+    buyer_review:       'En validation acheteur',
+    completed:          'Transaction finalisee',
+    disputed:           'Litige en cours',
+  };
+  return labels[status] || status;
+}
+
+/** Retourne le HTML du badge de statut de transaction */
+function txBadge(status) {
+  return `<span class="tx-status st-${status}">${txLabel(status)}</span>`;
+}
+
+/** Retourne le HTML du pipeline visuel d'une transaction */
+function txPipeline(status) {
+  const steps = [
+    { key: 'in_escrow',          label: 'Sequestre' },
+    { key: 'assets_transferred', label: 'Transfert actifs' },
+    { key: 'buyer_review',       label: 'Validation' },
+    { key: 'completed',          label: 'Finalise' },
+  ];
+  const order = steps.map(s => s.key);
+  const currentIdx = order.indexOf(status);
+
+  let html = '<div class="pipeline">';
+  steps.forEach((s, i) => {
+    let cls = 'pipe-step';
+    if (i < currentIdx) cls += ' done';
+    if (i === currentIdx) cls += ' current';
+    html += `<div class="${cls}"><div class="pipe-dot"></div>${s.label}</div>`;
+    if (i < steps.length - 1) html += '<span class="pipe-arrow">&rsaquo;</span>';
+  });
+  html += '</div>';
+  return html;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION SPA
+══════════════════════════════════════════════════════════════ */
+window.goPage = function(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Mettre a jour les onglets nav actifs
+  document.querySelectorAll('.nav-btn[data-p]').forEach(b => {
+    b.classList.toggle('active', b.dataset.p === page);
+  });
+
+  // Actions specifiques a chaque page
+  if (page === 'home')      loadHomeGrid();
+  if (page === 'market')    loadMarket();
+  if (page === 'dashboard') {
+    if (!currentUser) { goPage('auth'); setAuthTab('login'); return; }
+    fillDashboard(currentUser);
+  }
+
+  closeDD();
+};
+
+// Alias global pour les onclick inline
+window.setAuthTab  = setAuthTab;
+window.toggleDD    = toggleDD;
+window.closeDD     = closeDD;
+window.toggleMobile = toggleMobile;
+window.closeMobile  = closeMobile;
+window.accSec       = function(id, btn) { switchAccSec(id, btn); };
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTHENTIFICATION — Observer Firebase
+   Met a jour l'interface en temps reel selon l'etat de connexion.
+══════════════════════════════════════════════════════════════ */
+onAuthStateChanged(auth, (user) => {
+  currentUser = user;
+
+  const out  = document.getElementById('hdr-out');
+  const inEl = document.getElementById('hdr-in');
+  const mOut = document.getElementById('mob-out');
+  const mIn  = document.getElementById('mob-in');
+
+  if (user) {
+    // Afficher la zone "connecte"
+    if (out)  out.style.display  = 'none';
+    if (inEl) inEl.style.display = 'block';
+    if (mOut) mOut.style.display = 'none';
+    if (mIn)  mIn.style.display  = 'block';
+
+    // Remplir les elements du header
+    const init = (user.email || '?')[0].toUpperCase();
+    const av   = document.getElementById('hdr-av');
+    if (av) av.textContent = init;
+
+    const hdrEmail = document.getElementById('hdr-email');
+    if (hdrEmail) hdrEmail.textContent = user.email;
+
+    const ddEmail = document.getElementById('dd-email');
+    if (ddEmail) ddEmail.textContent = user.email;
+
+  } else {
+    // Afficher la zone "non connecte"
+    if (out)  out.style.display  = 'flex';
+    if (inEl) inEl.style.display = 'none';
+    if (mOut) mOut.style.display = 'block';
+    if (mIn)  mIn.style.display  = 'none';
+
+    // Rediriger si page protegee
+    const active = document.querySelector('.page.active');
+    if (active && active.id === 'page-dashboard') {
+      goPage('auth'); setAuthTab('login');
+    }
+  }
+});
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH — Connexion
+══════════════════════════════════════════════════════════════ */
+window.doLogin = async function() {
+  hideMsg('l-msg');
+  const email = document.getElementById('l-email').value.trim();
+  const pw    = document.getElementById('l-pw').value;
+  if (!email || !pw) { showMsg('l-msg', 'Veuillez remplir tous les champs.'); return; }
+
+  setBusy('l-btn', 'l-sp', true);
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    showMsg('l-msg', 'Connexion reussie. Redirection...', 'ok');
+    setTimeout(() => { goPage('home'); toast('Bienvenue', 'Connexion reussie.'); }, 700);
+  } catch(e) {
+    showMsg('l-msg', fbErr(e.code));
+  } finally {
+    setBusy('l-btn', 'l-sp', false);
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH — Inscription
+   Cree le compte Firebase + un document dans la collection "users"
+══════════════════════════════════════════════════════════════ */
+window.doRegister = async function() {
+  hideMsg('r-msg');
+  const email = document.getElementById('r-email').value.trim();
+  const pw    = document.getElementById('r-pw').value;
+  const pw2   = document.getElementById('r-pw2').value;
+  if (!email || !pw || !pw2) { showMsg('r-msg', 'Veuillez remplir tous les champs.'); return; }
+  if (pw !== pw2)            { showMsg('r-msg', 'Les mots de passe ne correspondent pas.'); return; }
+  if (pw.length < 6)         { showMsg('r-msg', 'Mot de passe trop court (6 caracteres min).'); return; }
+
+  setBusy('r-btn', 'r-sp', true);
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    // Creer un profil utilisateur dans Firestore
+    await setDoc(doc(db, 'users', cred.user.uid), {
+      email:     cred.user.email,
+      createdAt: new Date().toISOString(),
+      plan:      'free'
+    });
+    showMsg('r-msg', 'Compte cree avec succes !', 'ok');
+    setTimeout(() => { goPage('home'); toast('Bienvenue sur SaaSMarket ESCROW', 'Compte cree avec succes.'); }, 700);
+  } catch(e) {
+    showMsg('r-msg', fbErr(e.code));
+  } finally {
+    setBusy('r-btn', 'r-sp', false);
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH — Reset mot de passe
+══════════════════════════════════════════════════════════════ */
+window.doReset = async function() {
+  hideMsg('rs-msg');
+  const email = document.getElementById('rs-email').value.trim();
+  if (!email) { showMsg('rs-msg', 'Veuillez saisir votre email.'); return; }
+
+  setBusy('rs-btn', 'rs-sp', true);
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMsg('rs-msg', 'Email envoye. Verifiez votre boite mail (et spams).', 'ok');
+  } catch(e) {
+    showMsg('rs-msg', fbErr(e.code));
+  } finally {
+    setBusy('rs-btn', 'rs-sp', false);
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH — Deconnexion
+══════════════════════════════════════════════════════════════ */
+window.doSignOut = async function() {
+  try {
+    await signOut(auth);
+    goPage('home');
+    toast('Deconnecte', 'A bientot.');
+  } catch(e) {
+    toast('Erreur', fbErr(e.code));
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   AUTH TABS — Navigation entre formulaires
+══════════════════════════════════════════════════════════════ */
+function setAuthTab(tab) {
+  document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+  document.querySelectorAll('.a-tab').forEach(t => t.classList.remove('active'));
+
+  const form = document.getElementById('af-' + tab);
+  if (form) form.classList.add('active');
+
+  const row = document.getElementById('auth-tab-row');
+  const sub = document.getElementById('auth-sub');
+
+  if (tab === 'reset') {
+    if (row) row.style.display = 'none';
+    if (sub) sub.textContent   = 'Reinitialisation du mot de passe';
+  } else {
+    if (row) row.style.display = 'flex';
+    if (sub) sub.textContent   = 'Acces a votre espace';
+    const bt = document.getElementById('at-' + tab);
+    if (bt) bt.classList.add('active');
+  }
+  ['l-msg','r-msg','rs-msg'].forEach(hideMsg);
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   MODELE SAAS — Firestore collection "saas"
+
+   Structure d'un document SaaS :
+   {
+     title:      string       — Titre de l'annonce
+     description:string       — Description complete
+     price:      number       — Prix en euros
+     sellerId:   string       — UID Firebase du vendeur
+     sellerEmail:string       — Email du vendeur (pour affichage)
+     createdAt:  string (ISO) — Date de creation
+     status:     string       — "active" | "sold" | "archived"
+   }
+══════════════════════════════════════════════════════════════ */
+
+/** 4.1 — Publication d'une annonce SaaS (vendeur)
+ *  Verifie la connexion, valide les champs, cree le document Firestore.
+ */
+window.doPublishSaaS = async function() {
+  hideMsg('pub-msg');
+
+  // Verifier que l'utilisateur est connecte
+  if (!currentUser) {
+    showMsg('pub-msg', 'Vous devez etre connecte pour publier un SaaS.');
+    goPage('auth'); setAuthTab('login');
+    return;
+  }
+
+  const title = document.getElementById('pub-title').value.trim();
+  const desc  = document.getElementById('pub-desc').value.trim();
+  const price = parseFloat(document.getElementById('pub-price').value);
+
+  if (!title)         { showMsg('pub-msg', 'Le titre est obligatoire.'); return; }
+  if (!desc)          { showMsg('pub-msg', 'La description est obligatoire.'); return; }
+  if (!price || price <= 0) { showMsg('pub-msg', 'Veuillez indiquer un prix valide.'); return; }
+
+  setBusy('pub-btn', 'pub-sp', true);
+  try {
+    // Creer le document dans la collection "saas"
+    const docRef = await addDoc(collection(db, 'saas'), {
+      title,
+      description: desc,
+      price,
+      sellerId:    currentUser.uid,
+      sellerEmail: currentUser.email,
+      createdAt:   new Date().toISOString(),
+      status:      'active'   // Statut initial : disponible a l'achat
+    });
+
+    // Mettre a jour le cache local
+    saasCache.unshift({
+      id: docRef.id, title, description: desc, price,
+      sellerId: currentUser.uid, sellerEmail: currentUser.email,
+      createdAt: new Date().toISOString(), status: 'active'
+    });
+
+    // Reset formulaire
+    ['pub-title','pub-desc','pub-price'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+
+    showMsg('pub-msg', 'Annonce publiee avec succes ! Visible sur la marketplace.', 'ok');
+    toast('SaaS publie', '"' + title + '" est maintenant visible.');
+
+  } catch(e) {
+    showMsg('pub-msg', fbErr(e.code || e.message));
+  } finally {
+    setBusy('pub-btn', 'pub-sp', false);
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   CHARGEMENT DES SAAS DEPUIS FIRESTORE
+══════════════════════════════════════════════════════════════ */
+async function loadSaasFromFirestore() {
+  const snap = await getDocs(collection(db, 'saas'));
+  saasCache = [];
+  snap.forEach(d => saasCache.push({ id: d.id, ...d.data() }));
+  // Trier par date de creation (plus recents en premier)
+  saasCache.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  return saasCache;
+}
+
+/** Rendu HTML d'une carte SaaS */
+function renderSaasCard(item, showBuyBtn) {
+  const isOwner = currentUser && currentUser.uid === item.sellerId;
+  const isSold  = item.status === 'sold';
+
+  const badgeHtml = isSold
+    ? '<span class="card-status-badge status-sold">Vendu</span>'
+    : '<span class="card-status-badge status-active">En vente</span>';
+
+  const initial = (item.title || 'S')[0].toUpperCase();
+
+  let footActions = '';
+  if (showBuyBtn && !isOwner && !isSold) {
+    // Bouton "Acheter" : ouvrira la modal de confirmation
+    footActions = `<button class="btn btn-copper btn-sm" onclick="openBuyModal('${item.id}')">Acheter</button>`;
+  } else if (isOwner) {
+    footActions = `<span style="font-size:.7rem;color:var(--text-d);">Votre annonce</span>`;
+  } else if (isSold) {
+    footActions = `<span style="font-size:.7rem;color:var(--text-d);">Non disponible</span>`;
+  }
+
+  return `
+  <div class="saas-card">
+    <div class="card-head" style="background:linear-gradient(135deg,#07120F,#0F2A24);">
+      <div class="card-initial">${initial}</div>
+      ${badgeHtml}
+    </div>
+    <div class="card-body">
+      <div class="card-title">${item.title || 'Sans titre'}</div>
+      <div class="card-desc">${(item.description || '').substring(0, 140)}${(item.description||'').length > 140 ? '...' : ''}</div>
+      <div class="card-foot">
+        <div>
+          <div class="card-price">${euro(item.price)}</div>
+          <div class="card-seller">par ${item.sellerEmail || 'vendeur'}</div>
+        </div>
+        <div>${footActions}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/** Rendu de la grille vide */
+function emptyGrid(msg) {
+  return `<div class="empty" style="grid-column:1/-1;">
+    <div class="empty-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C47E5A" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/></svg>
+    </div>
+    <h3>Aucun SaaS</h3>
+    <p>${msg || 'Aucune annonce disponible pour le moment.'}</p>
+  </div>`;
+}
+
+async function loadHomeGrid() {
+  const grid = document.getElementById('home-grid');
+  if (!grid) return;
+  try {
+    await loadSaasFromFirestore();
+    const active = saasCache.filter(s => s.status === 'active').slice(0, 3);
+    grid.innerHTML = active.length
+      ? active.map(s => renderSaasCard(s, true)).join('')
+      : emptyGrid('Soyez le premier a publier un SaaS.');
+  } catch(e) {
+    grid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-m);">Erreur de chargement : ${fbErr(e.code)}</div>`;
+  }
+}
+
+async function loadMarket() {
+  const grid = document.getElementById('mkt-grid');
+  if (!grid) return;
+  grid.innerHTML = '<div style="height:280px;border-radius:var(--r-xl);" class="skeleton"></div>'.repeat(3);
+  try {
+    await loadSaasFromFirestore();
+    const active = saasCache.filter(s => s.status === 'active');
+    grid.innerHTML = active.length
+      ? active.map(s => renderSaasCard(s, true)).join('')
+      : emptyGrid('Aucune annonce active. Publiez le premier SaaS !');
+  } catch(e) {
+    grid.innerHTML = `<div style="color:var(--text-m);grid-column:1/-1;">Erreur : ${fbErr(e.code)}</div>`;
+  }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   MODAL D'ACHAT — Ouverture / Confirmation
+══════════════════════════════════════════════════════════════ */
+window.openBuyModal = function(saasId) {
+  if (!currentUser) {
+    goPage('auth'); setAuthTab('login');
+    toast('Connexion requise', 'Connectez-vous pour acheter un SaaS.');
+    return;
+  }
+
+  const item = saasCache.find(s => s.id === saasId);
+  if (!item) { toast('Erreur', 'SaaS introuvable.'); return; }
+
+  if (currentUser.uid === item.sellerId) {
+    toast('Action impossible', 'Vous ne pouvez pas acheter votre propre SaaS.');
+    return;
+  }
+
+  pendingBuyId = saasId;
+
+  // Remplir la modal
+  const nameEl   = document.getElementById('modal-saas-name');
+  const priceEl  = document.getElementById('modal-price-display');
+  if (nameEl)  nameEl.textContent  = 'Acheter : ' + item.title;
+  if (priceEl) priceEl.textContent = 'Montant mis en sequestre : ' + euro(item.price);
+
+  hideMsg('modal-msg');
+
+  // Ouvrir la modal
+  document.getElementById('buy-modal').classList.add('open');
+};
+
+window.closeBuyModal = function() {
+  document.getElementById('buy-modal').classList.remove('open');
+  pendingBuyId = null;
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   4.2 — ACHAT D'UN SAAS
+   Logique sequestre :
+   1. Verifier la connexion et que ce n'est pas son propre SaaS
+   2. Creer une transaction avec status = "in_escrow"
+      (A remplacer par Stripe Connect : createPaymentIntent => webhook => passer a "in_escrow")
+   3. Mettre le SaaS en status = "sold" pour le retirer du catalogue
+══════════════════════════════════════════════════════════════ */
+window.confirmBuy = async function() {
+  if (!pendingBuyId || !currentUser) return;
+
+  const item = saasCache.find(s => s.id === pendingBuyId);
+  if (!item) { showMsg('modal-msg', 'SaaS introuvable.'); return; }
+
+  setBusy('modal-confirm-btn', 'modal-sp', true);
+  hideMsg('modal-msg');
+
+  try {
+    /* ── POINT D'INTEGRATION STRIPE ─────────────────────────────
+       Remplacez ce bloc par :
+       1. Appel a votre backend : POST /create-payment-intent { amount, saasId }
+       2. Afficher la UI Stripe Elements pour collecter la carte
+       3. Confirmer le paiement : stripe.confirmCardPayment(clientSecret)
+       4. Votre webhook Stripe (payment_intent.succeeded) cree la transaction Firestore
+          et met le SaaS en "sold"
+       ─────────────────────────────────────────────────────────── */
+
+    // Etape 1 : Creer la transaction dans Firestore avec status "in_escrow"
+    // "in_escrow" signifie que le paiement est recu et bloque — ni l'acheteur ni le vendeur ne peut y toucher
+    const txRef = await addDoc(collection(db, 'transactions'), {
+      saasId:      item.id,
+      saasTitle:   item.title,
+      buyerId:     currentUser.uid,
+      buyerEmail:  currentUser.email,
+      sellerId:    item.sellerId,
+      sellerEmail: item.sellerEmail || '',
+      amount:      item.price,
+      status:      'in_escrow',          // Les fonds sont bloques en sequestre
+      createdAt:   new Date().toISOString(),
+      updatedAt:   new Date().toISOString(),
+    });
+
+    // Etape 2 : Mettre le SaaS en "sold" pour le retirer du catalogue
+    await updateDoc(doc(db, 'saas', item.id), {
+      status: 'sold'
+    });
+
+    // Mettre a jour le cache local
+    const cached = saasCache.find(s => s.id === item.id);
+    if (cached) cached.status = 'sold';
+
+    closeBuyModal();
+    toast('Achat initie', 'Les fonds sont bloques en sequestre. Attendez la livraison des actifs.');
+    goPage('dashboard'); accSec('as-buys');
+
+  } catch(e) {
+    showMsg('modal-msg', 'Erreur lors de l\'achat : ' + fbErr(e.code));
+  } finally {
+    setBusy('modal-confirm-btn', 'modal-sp', false);
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   4.4 — TRANSFERT D'ACTIFS (vendeur)
+   Le vendeur declare avoir livre le code source, les acces et la doc.
+   Cela cree un document dans "assetTransfers" et passe la transaction
+   en status "assets_transferred".
+
+   Structure assetTransfers :
+   {
+     transactionId:  string
+     saasId:         string
+     sellerId:       string
+     buyerId:        string
+     codeDelivered:  boolean
+     docsDelivered:  boolean
+     domainDelivered:boolean
+     notes:          string
+     createdAt:      string (ISO)
+   }
+══════════════════════════════════════════════════════════════ */
+window.doTransferAssets = async function(txId, saasId, buyerId) {
+  if (!currentUser) return;
+
+  if (!confirm('Confirmez-vous avoir livre le code source, les acces et la documentation a l\'acheteur ?')) return;
+
+  try {
+    // Creer le document de transfert d'actifs
+    await addDoc(collection(db, 'assetTransfers'), {
+      transactionId:  txId,
+      saasId:         saasId,
+      sellerId:       currentUser.uid,
+      buyerId:        buyerId,
+      codeDelivered:  true,   // Simuler la livraison du code
+      docsDelivered:  true,   // Simuler la livraison de la doc
+      domainDelivered:false,  // A adapter selon le SaaS
+      notes:          'Actifs livres via cette plateforme. Acheteur notifie.',
+      createdAt:      new Date().toISOString()
+    });
+
+    // Mettre a jour la transaction
+    await updateDoc(doc(db, 'transactions', txId), {
+      status:    'assets_transferred',
+      updatedAt: new Date().toISOString()
+    });
+
+    toast('Actifs marques comme transferes', 'L\'acheteur peut maintenant valider la reception.');
+
+    // Recharger la liste des ventes
+    loadSales();
+
+  } catch(e) {
+    toast('Erreur', fbErr(e.code));
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   4.5 — VALIDATION PAR L'ACHETEUR
+   L'acheteur confirme avoir recu les actifs.
+   Cela libere les fonds (logiquement) et passe la transaction en "completed".
+
+   NOTE SEQUESTRE : Dans un vrai systeme, cette action declenche un
+   transfert Stripe Connect depuis le compte sequestre vers le vendeur.
+   Ici on simule juste le changement de statut Firestore.
+══════════════════════════════════════════════════════════════ */
+window.doValidateReception = async function(txId) {
+  if (!currentUser) return;
+
+  if (!confirm('Confirmez-vous avoir recu et verifie tous les actifs du SaaS ? Cette action liberera les fonds au vendeur.')) return;
+
+  try {
+    await updateDoc(doc(db, 'transactions', txId), {
+      status:    'completed',   // Les fonds sont "liberes" au vendeur
+      updatedAt: new Date().toISOString()
+    });
+
+    /* ── POINT D'INTEGRATION STRIPE ─────────────────────────────
+       Remplacez ce commentaire par :
+       await fetch('/api/release-escrow', {
+         method: 'POST',
+         body: JSON.stringify({ transactionId: txId })
+       });
+       Votre backend appelera alors stripe.transfers.create() pour
+       virer le montant du compte plateforme vers le vendeur.
+       ─────────────────────────────────────────────────────────── */
+
+    toast('Reception validee', 'Les fonds ont ete liberes au vendeur. Transaction finalisee.');
+
+    // Recharger la liste des achats
+    loadBuys();
+
+  } catch(e) {
+    toast('Erreur', fbErr(e.code));
+  }
+};
+
+
+/* ══════════════════════════════════════════════════════════════
+   DASHBOARD — Chargement et rendu
+══════════════════════════════════════════════════════════════ */
+
+/** Remplit les informations de base du compte */
+function fillDashboard(user) {
+  const av = document.getElementById('acc-av');
+  if (av) av.textContent = (user.email || '?')[0].toUpperCase();
+
+  const ed = document.getElementById('acc-email-d');
+  if (ed) ed.textContent = user.email;
+
+  const aEmail = document.getElementById('ai-email');
+  if (aEmail) aEmail.textContent = user.email;
+
+  const aUid = document.getElementById('ai-uid');
+  if (aUid) aUid.textContent = user.uid;
+
+  const aSince = document.getElementById('ai-since');
+  if (aSince) aSince.textContent = fmtDate(user.metadata?.creationTime);
+}
+
+/* ── 4.6 HISTORIQUE ACHATS (acheteur) ── */
+async function loadBuys() {
+  const list = document.getElementById('buys-list');
+  if (!list || !currentUser) return;
+  list.innerHTML = '<div style="color:var(--text-m);font-size:.84rem;">Chargement...</div>';
+
+  try {
+    const snap = await getDocs(collection(db, 'transactions'));
+    const myBuys = [];
+    snap.forEach(d => {
+      const data = d.data();
+      // Filtrer uniquement les transactions ou l'utilisateur est l'acheteur
+      if (data.buyerId === currentUser.uid) {
+        myBuys.push({ id: d.id, ...data });
+      }
+    });
+
+    // Trier par date (plus recents en premier)
+    myBuys.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    if (!myBuys.length) {
+      list.innerHTML = '<div class="empty" style="padding:40px 0;"><h3>Aucun achat</h3><p>Vous n\'avez pas encore achete de SaaS.</p></div>';
+      return;
+    }
+
+    list.innerHTML = myBuys.map(tx => renderBuyTx(tx)).join('');
+
+  } catch(e) {
+    list.innerHTML = `<div style="color:var(--text-m);">Erreur : ${fbErr(e.code)}</div>`;
+  }
+}
+
+/** Rendu d'une transaction ACHETEUR */
+function renderBuyTx(tx) {
+  // Actions disponibles selon le statut
+  let actions = '';
+  if (tx.status === 'assets_transferred') {
+    // L'acheteur peut valider la reception pour liberer les fonds
+    actions = `<button class="btn btn-success btn-sm" onclick="doValidateReception('${tx.id}')">
+      Valider la reception et liberer les fonds
+    </button>`;
+  } else if (tx.status === 'completed') {
+    actions = `<span style="font-size:.76rem;color:#5dc99a;">Transaction finalisee. Fonds liberes au vendeur.</span>`;
+  } else if (tx.status === 'in_escrow') {
+    actions = `<span style="font-size:.76rem;color:var(--text-m);">En attente de livraison des actifs par le vendeur.</span>`;
+  }
+
+  return `
+  <div class="tx-card">
+    <div class="tx-card-head">
+      <div>
+        <div class="tx-card-name">${tx.saasTitle || tx.saasId}</div>
+        <div class="tx-card-meta">Vendeur : ${tx.sellerEmail || '—'} &bull; ${fmtDate(tx.createdAt)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-card-amount">${euro(tx.amount)}</div>
+        ${txBadge(tx.status)}
+      </div>
+    </div>
+    ${txPipeline(tx.status)}
+    ${actions ? `<div class="tx-card-actions">${actions}</div>` : ''}
+  </div>`;
+}
+
+
+/* ── 4.6 HISTORIQUE VENTES (vendeur) ── */
+async function loadSales() {
+  const list = document.getElementById('sales-list');
+  if (!list || !currentUser) return;
+  list.innerHTML = '<div style="color:var(--text-m);font-size:.84rem;">Chargement...</div>';
+
+  try {
+    const snap = await getDocs(collection(db, 'transactions'));
+    const mySales = [];
+    snap.forEach(d => {
+      const data = d.data();
+      // Filtrer uniquement les transactions ou l'utilisateur est le vendeur
+      if (data.sellerId === currentUser.uid) {
+        mySales.push({ id: d.id, ...data });
+      }
+    });
+
+    mySales.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    if (!mySales.length) {
+      list.innerHTML = '<div class="empty" style="padding:40px 0;"><h3>Aucune vente</h3><p>Vous n\'avez pas encore realise de vente.</p></div>';
+      return;
+    }
+
+    list.innerHTML = mySales.map(tx => renderSaleTx(tx)).join('');
+
+  } catch(e) {
+    list.innerHTML = `<div style="color:var(--text-m);">Erreur : ${fbErr(e.code)}</div>`;
+  }
+}
+
+/** Rendu d'une transaction VENDEUR
+ *  Affiche le bouton de transfert d'actifs si status == "in_escrow"
+ */
+function renderSaleTx(tx) {
+  let actions = '';
+
+  if (tx.status === 'in_escrow') {
+    /* ── 4.4 Le vendeur peut marquer les actifs comme transferes ── */
+    actions = `<button class="btn btn-copper btn-sm" onclick="doTransferAssets('${tx.id}','${tx.saasId}','${tx.buyerId}')">
+      Marquer les actifs comme transferes
+    </button>`;
+  } else if (tx.status === 'assets_transferred') {
+    actions = `<span style="font-size:.76rem;color:var(--text-m);">En attente de validation par l'acheteur.</span>`;
+  } else if (tx.status === 'completed') {
+    actions = `<span style="font-size:.76rem;color:#5dc99a;">Fonds liberes. Transaction finalisee.</span>`;
+  }
+
+  return `
+  <div class="tx-card">
+    <div class="tx-card-head">
+      <div>
+        <div class="tx-card-name">${tx.saasTitle || tx.saasId}</div>
+        <div class="tx-card-meta">Acheteur : ${tx.buyerEmail || '—'} &bull; ${fmtDate(tx.createdAt)}</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="tx-card-amount">${euro(tx.amount)}</div>
+        ${txBadge(tx.status)}
+      </div>
+    </div>
+    ${txPipeline(tx.status)}
+    ${actions ? `<div class="tx-card-actions">${actions}</div>` : ''}
+  </div>`;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION SECTIONS DU DASHBOARD
+══════════════════════════════════════════════════════════════ */
+function switchAccSec(id, btn) {
+  document.querySelectorAll('.acc-sec').forEach(s => s.classList.remove('active'));
+  document.getElementById(id)?.classList.add('active');
+
+  if (btn) {
+    document.querySelectorAll('.acc-nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  // Charger les donnees selon la section activee
+  if (id === 'as-buys')  loadBuys();
+  if (id === 'as-sales') loadSales();
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   DROPDOWN UTILISATEUR
+══════════════════════════════════════════════════════════════ */
+function toggleDD() {
+  const pill = document.getElementById('user-pill');
+  const dd   = document.getElementById('hdr-dd');
+  if (!pill || !dd) return;
+  const open = dd.classList.contains('open');
+  dd.classList.toggle('open', !open);
+  pill.classList.toggle('open', !open);
+}
+function closeDD() {
+  document.getElementById('hdr-dd')?.classList.remove('open');
+  document.getElementById('user-pill')?.classList.remove('open');
+}
+// Fermer le dropdown sur clic exterieur
+document.addEventListener('click', e => {
+  const pill = document.getElementById('user-pill');
+  if (pill && !pill.contains(e.target)) closeDD();
+});
+
+
+/* ══════════════════════════════════════════════════════════════
+   NAVIGATION MOBILE
+══════════════════════════════════════════════════════════════ */
+function toggleMobile() {
+  document.getElementById('mob-nav')?.classList.toggle('open');
+  document.getElementById('hbg')?.classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mob-nav')?.classList.remove('open');
+  document.getElementById('hbg')?.classList.remove('open');
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+   HEADER SCROLL
+══════════════════════════════════════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('header')?.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+
+/* ══════════════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  loadHomeGrid();
+});
+
+</script>
+</body>
+</html>
